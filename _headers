@@ -1,0 +1,17 @@
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const bg=$('.burger'),nv=$('#nav');
+bg&&bg.addEventListener('click',()=>{bg.setAttribute('aria-expanded',nv.classList.toggle('open'))});
+if('IntersectionObserver'in window){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.1});$$('.rv').forEach(el=>io.observe(el))}else $$('.rv').forEach(el=>el.classList.add('in'));
+const chips=$$('[data-f]');
+function filt(k){chips.forEach(c=>c.setAttribute('aria-pressed',c.dataset.f===k));$$('[data-c]').forEach(c=>{c.hidden=!(k==='all'||c.dataset.c===k)})}
+chips.forEach(c=>c.addEventListener('click',()=>{filt(c.dataset.f);history.replaceState(null,'','#'+c.dataset.f)}));
+if(chips.length)filt(location.hash.slice(1)||'all');
+$$('a[data-ph]').forEach(a=>a.addEventListener('click',e=>e.preventDefault()));
+const f=$('#cf');
+f&&f.addEventListener('submit',e=>{e.preventDefault();const s=$('#st'),d=new FormData(f);
+if(d.get('company'))return;
+if(!f.checkValidity()){f.reportValidity();return}
+const to=f.dataset.email;
+if(!to||to.includes('example')){s.textContent='Your message looks good, but the form is not connected to an inbox yet. Add your real email in src/build.py (see README).';return}
+location.href='mailto:'+to+'?subject='+encodeURIComponent('['+d.get('topic')+'] '+d.get('name'))+'&body='+encodeURIComponent(d.get('message')+'\n\n'+d.get('name')+' <'+d.get('email')+'>');
+s.textContent='Opening your email app to send the message…'});
